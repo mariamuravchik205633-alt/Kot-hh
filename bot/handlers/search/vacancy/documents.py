@@ -178,14 +178,7 @@ async def vacancy_cv_handler(callback: CallbackQuery):
         llm_settings = prefs.get("llm_settings") or {}
         user_prompt = None
 
-        if not openai_service._initialized and not (llm_settings.get("api_key")):
-            await safe_answer(
-                callback,
-                text=t("search.vacancy_detail.llm_unavailable", lang),
-                show_alert=True,
-            )
-            return
-
+        # Prepare candidate name for both LLM and fallback
         candidate_name_parts = [
             part
             for part in [
@@ -197,6 +190,85 @@ async def vacancy_cv_handler(callback: CallbackQuery):
         candidate_name = " ".join(candidate_name_parts) or (
             user_obj.username if user_obj and user_obj.username else None
         )
+
+        # Check if OpenAI service is available, if not, use fallback generation
+        llm_available = openai_service._initialized and (llm_settings.get("api_key") or openai_service.settings.LLM_API_KEY)
+
+        if not llm_available:
+            # Generate basic CV/cover letter templates as fallback
+            # html module is already imported at the top of the file
+
+            header, _ = format_document_header(vacancy, lang, doc_type)
+
+            if doc_type == CVType.CV:
+                # Generate basic CV template
+                basic_cv = f"""
+                {t('search.vacancy_detail.cv_fallback_title', lang)}
+                
+                {t('search.vacancy_detail.cv_fallback_candidate', lang).format(name=candidate_name or t('search.vacancy_detail.cv_fallback_unknown', lang))}
+                
+                {t('search.vacancy_detail.cv_fallback_skills', lang)}
+                {', '.join(user_skills or [t('search.vacancy_detail.cv_fallback_no_skills', lang)])}
+                
+                {t('search.vacancy_detail.cv_fallback_experience', lang)}
+                {user_resume or t('search.vacancy_detail.cv_fallback_no_experience', lang)}
+                
+                {t('search.vacancy_detail.cv_fallback_target_position', lang)}
+                {vacancy.get('name', t('search.vacancy_detail.cv_fallback_unknown', lang))}
+                
+                {t('search.vacancy_detail.cv_fallback_company', lang)}
+                {vacancy.get('employer', {}).get('name', t('search.vacancy_detail.cv_fallback_unknown', lang)) or t('search.vacancy_detail.cv_fallback_unknown', lang)}
+                """
+            else:  # COVER_LETTER
+                # Generate basic cover letter template
+                basic_cv = f"""
+                {t('search.vacancy_detail.cover_fallback_greeting', lang)}
+                
+                {t('search.vacancy_detail.cover_fallback_intro', lang).format(
+                    position=vacancy.get('name', t('search.vacancy_detail.cv_fallback_unknown', lang)),
+                    company=vacancy.get('employer', {}).get('name', t('search.vacancy_detail.cv_fallback_unknown', lang)) or t('search.vacancy_detail.cv_fallback_unknown', lang)
+                )}
+                
+                {t('search.vacancy_detail.cover_fallback_body', lang)}
+                
+                {t('search.vacancy_detail.cover_fallback_qualifications', lang)}
+                {', '.join(user_skills or [t('search.vacancy_detail.cv_fallback_no_skills', lang)])}
+                
+                {t('search.vacancy_detail.cover_fallback_interest', lang)}
+                
+                {t('search.vacancy_detail.cover_fallback_closing', lang)}
+                
+                {t('search.vacancy_detail.cover_fallback_signature', lang).format(name=candidate_name or t('search.vacancy_detail.cv_fallback_unknown', lang))}
+                """
+
+            # Clean up the basic template
+            doc_text = '\n'.join(line.strip() for line in basic_cv.split('\n') if line.strip())
+
+            # Store the generated document
+            try:
+                await cv_service.upsert_cv(
+                    user_db_id, vacancy_db_id, doc_text, doc_type
+                )
+            except Exception as e:
+                logger.error(
+                    f"Failed to cache doc type={int(doc_type)} for user {user_db_id}: {e}"
+                )
+
+            # Send the document
+            try:
+                escaped = html.escape(doc_text)
+                await callback.message.answer(
+                    f"{header}\n<pre>{escaped}</pre>",
+                    disable_web_page_preview=True,
+                    parse_mode="HTML",
+                )
+            except Exception:
+                await callback.message.answer(
+                    f"{header}\n<pre>{html.escape(doc_text)}</pre>",
+                    disable_web_page_preview=True,
+                    parse_mode="HTML",
+                )
+            return
 
         messages = doc_meta["prompt_builder"](
             vacancy, user_resume, user_skills, user_prompt, candidate_name, lang

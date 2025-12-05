@@ -1,68 +1,84 @@
 search:
   no_profile: "No profile found.\nUse /start to create your profile."
-  no_previous: 'No previous searches found. Send a query like /search python developer.'
-  no_saved_results: 'No saved results for your last search. Please run a new search with /search <query>.'
-  service_unavailable: 'Sorry, the job search service is currently unavailable. Please try again later.'
-  unknown_command: 'Unknown command.'
-  unknown_command_suggest: 'Command <code>{original}</code> not found. You mean <b>{suggestion}</b>?'
-  loading: '🔍 Searching for vacancies... Please wait.'
+  no_previous: "No previous searches found. Send a query like /search python developer."
+  no_saved_results: "No saved results for your last search. Please run a new search with /search <query>."
+  service_unavailable: "Sorry, the job search service is currently unavailable. Please try again later."
+  unknown_command: "Unknown command."
+  unknown_command_suggest: "Command <code>{original}</code> not found. You mean <b>{suggestion}</b>?"
+  loading: "🔍 Searching for vacancies... Please wait."
   no_results: "Sorry, I couldn't find any vacancies for '{query}'. Please try a different search term."
-  error_processing: 'Sorry, there was an error processing your search request. Please try again later.'
+  error_processing: "Sorry, there was an error processing your search request. Please try again later."
   common:
-    not_available: 'N/A'
-    vacancy_placeholder: 'vacancy'
+    not_available: "N/A"
+    vacancy_placeholder: "vacancy"
   results_header: "🔍 Found {total} vacancies for '{query}':"
-  page_label: '📄 Page {current} of {total}'
+  page_label: "📄 Page {current} of {total}"
   vacancy_card:
-    company: '   Company: {company}'
-    salary: '   Salary: {salary}'
-    location: '   Location: {location}'
+    company: "   Company: {company}"
+    salary: "   Salary: {salary}"
+    location: "   Location: {location}"
     link: "   <a href='{url}'>View on HH.ru</a>"
   more_results: "See more results on <a href='{url}'>HH.ru</a>"
   echo_help: "🤖 Hello! I'm the HH Job Search Bot.\n\nSend me a job-related query to search for vacancies on HH.ru, or use /help for more information."
   salary:
-    not_specified: 'Not specified'
-    range: '{salary_from}-{salary_to} {currency}'
-    from_only: '{salary_from}+ {currency}'
-    to_only: 'up to {salary_to} {currency}'
+    not_specified: "Not specified"
+    range: "{salary_from}-{salary_to} {currency}"
+    from_only: "{salary_from}+ {currency}"
+    to_only: "up to {salary_to} {currency}"
   pagination:
-    invalid_request: 'Invalid pagination request'
-    user_not_found: 'Error: user not found'
-    no_vacancies: 'No vacancies found for this search'
-    invalid_page: 'Invalid page number'
-    error_loading: 'Sorry, there was an error loading this page. Please try again.'
+    invalid_request: "Invalid pagination request"
+    user_not_found: "Error: user not found"
+    no_vacancies: "No vacancies found for this search"
+    invalid_page: "Invalid page number"
+    error_loading: "Sorry, there was an error loading this page. Please try again."
   vacancy_detail:
-    invalid_request: 'Invalid vacancy request'
-    user_not_found: 'Error: user not found'
-    not_found: 'Vacancy not found'
-    data_incomplete: 'Vacancy data incomplete'
-    invalid_id: 'Invalid vacancy id'
-    error_loading: 'Error loading vacancy details.'
-    title: '📄 Vacancy {position}/{total}'
-    company: 'Company: {company}'
-    salary: 'Salary: {salary}'
-    location: 'Location: {location}'
+    invalid_request: "Invalid vacancy request"
+    user_not_found: "Error: user not found"
+    not_found: "Vacancy not found"
+    data_incomplete: "Vacancy data incomplete"
+    invalid_id: "Invalid vacancy id"
+    error_loading: "Error loading vacancy details."
+    title: "📄 Vacancy {position}/{total}"
+    company: "Company: {company}"
+    salary: "Salary: {salary}"
+    location: "Location: {location}"
     link: "Link: <a href='{url}'>Open on HH</a>"
     cached_preview: "<b>Cached CV preview:</b>\n{preview}"
     cached_cover_preview: "<b>Cached cover letter:</b>\n{preview}"
     cv_header: 'CV for vacancy "{company}"'
     cover_letter_header: 'Cover letter for "{company}"'
-    no_description: 'No description.'
+    no_description: "No description."
     buttons:
-      send_cv: 'Send CV'
-      regenerate_cv: 'Regenerate CV'
-      generate_cv: 'Generate CV'
-      send_cover_letter: 'Send cover letter'
-      regenerate_cover_letter: 'Regenerate cover letter'
-      generate_cover_letter: 'Generate cover letter'
-      back: '⬅️ Back to vacancies'
-      open_hh: 'Open on HH'
-    generating: 'Generating CV... This may take up to ~30s, please wait.'
-    generating_cover_letter: 'Generating cover letter... This may take up to ~30s, please wait.'
-    cv_empty: 'Failed to generate CV (empty response). Please try again.'
-    cover_letter_empty: 'Failed to generate cover letter (empty response). Please try again.'
-    cv_no_cache: 'No cached CV. Generate first.'
-    cover_letter_no_cache: 'No cached cover letter. Generate first.'
-    llm_unavailable: 'LLM service unavailable'
-    cv_failed: 'Error generating CV'
-    cover_letter_failed: 'Error generating cover letter'
+      send_cv: "Send CV"
+      regenerate_cv: "Regenerate CV"
+      generate_cv: "Generate CV"
+      send_cover_letter: "Send cover letter"
+      regenerate_cover_letter: "Regenerate cover letter"
+      generate_cover_letter: "Generate cover letter"
+      back: "⬅️ Back to vacancies"
+      open_hh: "Open on HH"
+    generating: "Generating CV... This may take up to ~30s, please wait."
+    generating_cover_letter: "Generating cover letter... This may take up to ~30s, please wait."
+    cv_empty: "Failed to generate CV (empty response). Please try again."
+    cover_letter_empty: "Failed to generate cover letter (empty response). Please try again."
+    cv_no_cache: "No cached CV. Generate first."
+    cover_letter_no_cache: "No cached cover letter. Generate first."
+    llm_unavailable: "LLM service unavailable"
+    cv_failed: "Error generating CV"
+    cover_letter_failed: "Error generating cover letter"
+    cv_fallback_title: "Curriculum Vitae"
+    cv_fallback_candidate: "Candidate: {name}"
+    cv_fallback_skills: "Skills:"
+    cv_fallback_no_skills: "No skills specified"
+    cv_fallback_experience: "Experience and Education:"
+    cv_fallback_no_experience: "Experience not specified"
+    cv_fallback_target_position: "Target Position:"
+    cv_fallback_company: "Company:"
+    cv_fallback_unknown: "Unknown"
+    cover_fallback_greeting: "Dear Hiring Team,"
+    cover_fallback_intro: "I am writing to express my interest in the {position} position at {company}."
+    cover_fallback_body: "I am interested in this opportunity and believe my experience and skills align well with the requirements of the role."
+    cover_fallback_qualifications: "My qualifications include:"
+    cover_fallback_interest: "I am confident that I can make a valuable contribution to your team and help achieve the company goals."
+    cover_fallback_closing: "I would welcome the opportunity to discuss how my experience could benefit your organization."
+    cover_fallback_signature: 'Sincerely,\n{name}'

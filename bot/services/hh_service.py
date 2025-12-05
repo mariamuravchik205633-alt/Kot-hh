@@ -80,7 +80,7 @@ class HHService:
         # If search_in_name_only is True, wrap the query with 'name:' prefix
         search_text = f"name:{text}" if search_in_name_only else text
 
-        request_id = f"search_{hash(search_text + str(page)) % 100}"
+        request_id = f"search_{hash(search_text + str(page)) % 10}"
         hh_logger.info(
             f"[{request_id}] Searching for vacancies: '{search_text}' (page {page}, per_page {per_page})"
         )
@@ -90,19 +90,55 @@ class HHService:
         try:
             params = {"text": search_text, "page": page, "per_page": per_page}
 
+            # Validate per_page parameter (HH API max is 100)
+            if per_page > 100:
+                params["per_page"] = 100
+
             if area:
                 params["area"] = area
             if min_salary is not None:
-                params["salary"] = min_salary
-                params["only_with_salary"] = True
+                # Ensure min_salary is a valid integer
+                try:
+                    salary_value = int(min_salary)
+                    if salary_value > 0:
+                        params["salary"] = salary_value
+                        params["only_with_salary"] = "true"
+                except (ValueError, TypeError):
+                    hh_logger.warning(f"[{request_id}] Invalid salary value: {min_salary}")
             if remote_only:
                 params["schedule"] = "remote"
             if freshness_days:
-                params["period"] = freshness_days
+                # Validate freshness_days parameter (HH API max is typically 30)
+                try:
+                    days = int(freshness_days)
+                    if 1 <= days <= 30:
+                        params["period"] = days
+                except (ValueError, TypeError):
+                    hh_logger.warning(f"[{request_id}] Invalid period value: {freshness_days}")
             if employment:
-                params["employment"] = employment
+                # Validate employment parameter against HH API values
+                valid_employment = ["full", "part", "project", "volunteer", "probation"]
+                if employment in valid_employment:
+                    params["employment"] = employment
             if experience:
-                params["experience"] = experience
+                # Validate experience parameter against HH API values
+                # Convert common aliases to proper HH API values
+                experience_mapping = {
+                    "no_experience": "noExperience",
+                    "between_1_and_3": "between1And3",
+                    "between_3_and_6": "between3And6",
+                    "more_than_6": "moreThan6"
+                }
+
+                # Check if it's one of the aliases and convert
+                if experience in experience_mapping:
+                    params["experience"] = experience_mapping[experience]
+                # Otherwise check if it's already a valid HH API value
+                elif experience in ["noExperience", "between1And3", "between3And6", "moreThan6"]:
+                    params["experience"] = experience
+
+            # Log the parameters being sent to help with debugging
+            hh_logger.debug(f"[{request_id}] Request parameters: {params}")
 
             response = await self.session.get("/vacancies", params=params)
             response.raise_for_status()

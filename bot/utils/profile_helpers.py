@@ -115,9 +115,18 @@ def format_search_filters(filters: dict | None, lang: str) -> str:
         if employment
         else t("profile.not_set", lang)
     )
+    # Map snake_case experience values to camelCase for i18n keys
+    experience_mapping = {
+        "no_experience": "noExperience",
+        "between_1_and_3": "between1And3",
+        "between_3_and_6": "between3And6",
+        "more_than_6": "moreThan6"
+    }
+    mapped_experience = experience_mapping.get(experience, experience) if experience else None
+
     experience_label = (
-        t(f"profile.experience.{experience}", lang)
-        if experience
+        t(f"profile.experience.{mapped_experience}", lang)
+        if mapped_experience
         else t("profile.not_set", lang)
     )
 
